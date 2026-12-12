@@ -1,0 +1,9 @@
+name: Feature or new plugin
+description: Propose a bounded change
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: User need, example, DSH interface and privacy implications
+    validations:
+      required: true

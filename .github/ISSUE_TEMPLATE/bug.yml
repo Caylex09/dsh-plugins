@@ -1,0 +1,16 @@
+name: Bug
+description: Describe a reproducible failure using synthetic inputs
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: OS, DSH profile, DSH build and plugin version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected and observed behavior
+      description: Do not attach credentials, private chats, profiles or logs.
+    validations:
+      required: true

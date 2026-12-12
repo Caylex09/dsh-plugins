@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-__slug__
+      name: '@__scope__/dsh-__slug__'
+      config:
+        language: en

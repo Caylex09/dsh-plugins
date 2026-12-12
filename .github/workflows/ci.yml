@@ -1,0 +1,25 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install -g npm@11.21.2 pnpm@10.34.10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: npm install --prefix .local/host --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@0.2.2-rc.5"
+      - run: pnpm integration
+      - run: ./scripts/package-zip.ps1
+      - run: node scripts/profile.mjs --zip
+      - run: pnpm scaffold-check

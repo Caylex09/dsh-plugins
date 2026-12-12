@@ -1,0 +1,66 @@
+name: Publish one reviewed bundle
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Exact scoped package@version from a merged version PR"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: npm-release
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install -g npm@11.21.2 pnpm@10.34.10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: npm install --prefix .local/host --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@0.2.2-rc.5"
+      - run: pnpm integration
+      - run: pnpm release
+        env:
+          RELEASE_PACKAGE: ${{ inputs.package }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: verified-bundles
+          path: |
+            .artifacts/*.tgz
+            .artifacts/*.json
+          if-no-files-found: error
+          retention-days: 3
+          include-hidden-files: true
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: npm-production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install -g npm@11.21.2 --ignore-scripts
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: verified-bundles
+          path: .artifacts
+      - run: node scripts/release.mjs --publish
+        env:
+          RELEASE_PACKAGE: ${{ inputs.package }}

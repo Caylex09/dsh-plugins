@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.local/
+.artifacts/
+coverage/
+.pnpm-store/
+*.log
+*.tgz
+.env*
+*.sqlite*
+*.pem
+*.key
+.DS_Store

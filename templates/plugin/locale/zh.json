@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "__slug__",
+    "description": "显示问候语"
+  },
+  "greeting": "你好"
+}

@@ -1,0 +1,7 @@
+- insert:
+    - id: dsh-prompt-supervisor
+      name: '@caylex09/dsh-prompt-supervisor'
+      config:
+        timeoutMs: 20000
+        maxTokens: 800
+        retries: 0

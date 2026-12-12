@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "__slug__",
+    "description": "Show greeting"
+  },
+  "greeting": "Hello"
+}

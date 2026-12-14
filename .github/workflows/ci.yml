@@ -20,6 +20,7 @@ jobs:
       - run: pnpm check
       - run: npm install --prefix .local/host --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@0.2.2-rc.5"
       - run: pnpm integration
+      - run: node scripts/profile.mjs --relay
       - run: ./scripts/package-zip.ps1
       - run: node scripts/profile.mjs --zip
       - run: pnpm scaffold-check

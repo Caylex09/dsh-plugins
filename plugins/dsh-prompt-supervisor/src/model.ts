@@ -30,7 +30,7 @@ export async function generate(
   sessionId: string,
   selected: z.infer<typeof route>,
   config: Config,
-  job: 'review' | 'check',
+  job: 'review' | 'optimize' | 'check',
   payload: object,
   parent: AbortSignal,
 ) {
@@ -40,7 +40,7 @@ export async function generate(
   if (sensitive(text) || text.length > 20000) throw Error('Private or oversized input')
   const system = [
     prompts.system,
-    job === 'review' ? [prompts.review, prompts.optimize, prompts.memory].join(' ') : prompts.check,
+    job === 'check' ? prompts.check : [prompts[job], prompts.format, prompts.memory].join(' '),
     config.rules,
   ].join('\n')
   const messages = [

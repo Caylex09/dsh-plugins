@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session Relay",
+    "description": "Hand off long sessions, pause the source Goal and guard against duplicate dispatch."
+  }
+}

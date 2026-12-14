@@ -43,6 +43,27 @@ importers:
         specifier: 4.1.0
         version: 4.1.0(@types/node@24.10.1)(vite@8.4.2(@types/node@24.10.1)(esbuild@0.27.3)(yaml@2.8.3))
 
+  plugins/dsh-session-relay:
+    devDependencies:
+      '@types/node':
+        specifier: 24.10.1
+        version: 24.10.1
+      '@types/react':
+        specifier: 19.2.7
+        version: 19.2.7
+      esbuild:
+        specifier: 0.27.3
+        version: 0.27.3
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.0
+        version: 4.1.0(@types/node@24.10.1)(vite@8.4.2(@types/node@24.10.1)(esbuild@0.27.3)(yaml@2.8.3))
+      zod:
+        specifier: 4.3.6
+        version: 4.3.6
+
 packages:
 
   '@babel/runtime@7.29.19':

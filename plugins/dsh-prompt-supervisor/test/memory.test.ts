@@ -18,6 +18,24 @@ afterAll(() => {
   db.close()
   rmSync(temp, { recursive: true, force: true })
 })
+it('stores validated preferences across restarts and rejects stale settings', () => {
+  const defaults = db.preferences()
+  expect(defaults).toEqual({ mode: 'manual', revision: 0, watch: false, rules: '' })
+  const next = db.preferences({
+    ...defaults,
+    mode: 'auto',
+    route: { provider: 'p', model: 'm' },
+    rules: 'Be brief',
+    watch: true,
+  })
+  db.close()
+  db = new Store(temp)
+  expect(db.preferences()).toEqual(next)
+  expect(() => db.preferences(defaults)).toThrow()
+  expect(() => db.preferences({ ...next, rules: 'password' + '=example' })).toThrow()
+  expect(() => db.preferences({ ...next, route: { provider: 'p', model: '' } })).toThrow()
+  expect(db.preferences()).toEqual(next)
+})
 const a = scopes('a', 'first'),
   b = scopes('b', 'other'),
   again = scopes('a', 'later')

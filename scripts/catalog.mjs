@@ -41,7 +41,7 @@ export function sync(check = false) {
           ' | ' +
           pkg.version +
           ' | ' +
-          pkg.engines.dsh +
+          pkg.engines.dsh.replaceAll(' || ', ' / ') +
           ' | ' +
           (lang === 'zh' ? '实验中' : 'Experimental') +
           ' | ' +

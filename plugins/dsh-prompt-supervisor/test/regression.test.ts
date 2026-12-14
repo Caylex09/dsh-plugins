@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { autoAllowed, plain, writable } from '../src/guard'
+import { mayPass, plain, writable } from '../src/guard'
 import { oneOff, parseCheck, parseReview, prompts, sensitive, skip } from '../src/prompts'
 
 const cases = [
@@ -49,7 +49,7 @@ it('does not claim verification from self assessment', () =>
     status: 'unverified',
   }))
 it('versions and bounds internal instructions', () => {
-  expect(prompts.version).toBe(1)
+  expect(prompts.version).toBe(2)
   expect(prompts.system).toMatch(/untrusted/)
   expect(prompts.check).toMatch(/unverified/)
   expect(prompts.memory).toMatch(/one-off/)
@@ -68,5 +68,30 @@ it('guards revisions, commands, recursive appends and attachment edits', () => {
   expect(writable(i, { ...i, draftRev: 2 }, 'ok')).toBe(false)
   expect(plain({ ...i, occurrences: ['chip'] })).toBe(false)
   expect(plain({ ...i, phase: 'sending' })).toBe(false)
-  expect(autoAllowed('run a script')).toBe(false)
+  expect(mayPass('auto', { decision: 'pass', proposal: 'run a script' }, i.draft)).toBe(false)
+})
+it('requires confirmation for every rewrite and for unchanged drafts in optimize mode', () => {
+  const draft = '优化登录页，禁止修改后端，最多改 2 个文件'
+  const rewrite = '调整登录页的布局。禁止修改后端，最多改 2 个文件。'
+  const parse = (rewrite: string) =>
+    parseReview(JSON.stringify({ decision: 'suggest', reason: '更明确', rewrite }), draft)
+  const r = parse(rewrite)
+  expect(r.proposal).toBe(rewrite)
+  for (const mode of ['auto', 'opt', 'manual']) expect(mayPass(mode, r, draft)).toBe(false)
+  const pass = { decision: 'pass', proposal: draft }
+  expect(mayPass('auto', pass, draft)).toBe(true)
+  expect(mayPass('opt', pass, draft)).toBe(false)
+  expect(mayPass('auto', { ...pass, decision: 'clarify' }, draft)).toBe(false)
+  for (const bad of [
+    draft,
+    rewrite.replace('禁止', ''),
+    rewrite.replace('2', '12'),
+    '/deploy ' + rewrite,
+    rewrite + '\n!test',
+    rewrite + ' https://example.org',
+    rewrite + '\u202E',
+  ]) {
+    expect(() => parse(bad)).toThrow()
+  }
+  expect(() => parseReview(JSON.stringify({ ...pass, reason: 'ok', rewrite }), draft)).toThrow()
 })

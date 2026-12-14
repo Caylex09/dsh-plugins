@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
+import { route } from './model'
 import { oneOff, safe } from './prompts'
 
 export const kinds = [
@@ -77,6 +78,15 @@ export function scopes(cwd: string, sid: string) {
   const project = cwd ? 'p:' + hash(cwd) : 's:' + hash(sid)
   return { project, session: 't:' + hash(project + ' ' + sid), global: 'global' }
 }
+export const preferences = z.strictObject({
+  revision: z.int().nonnegative(),
+  mode: z.enum(['off', 'manual', 'auto', 'opt']),
+  watch: z.boolean(),
+  route: route.optional(),
+  rules: safe(400),
+})
+export type Preferences = z.infer<typeof preferences>
+const defaults: Preferences = { revision: 0, mode: 'manual', watch: false, rules: '' }
 export class Store {
   private db: DatabaseSync
   constructor(dir: string) {
@@ -84,6 +94,23 @@ export class Store {
     this.db = new DatabaseSync(join(dir, 'memory.sqlite'))
     this.db.exec(
       'PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS memory (scope TEXT PRIMARY KEY, body TEXT NOT NULL, backup TEXT NOT NULL)',
+    )
+    this.db.exec(
+      'CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, body TEXT NOT NULL)',
+    )
+    this.db.prepare('INSERT OR IGNORE INTO preferences VALUES(1,0,?)').run(JSON.stringify(defaults))
+  }
+  preferences(next?: Preferences): Preferences {
+    if (next) {
+      const value = preferences.parse({ ...next, revision: next.revision + 1 })
+      const result = this.db
+        .prepare('UPDATE preferences SET revision=?,body=? WHERE id=1 AND revision=?')
+        .run(value.revision, JSON.stringify(value), next.revision)
+      if (!result.changes) throw Error('Stale preferences')
+      return value
+    }
+    return preferences.parse(
+      JSON.parse(String(this.db.prepare('SELECT body FROM preferences WHERE id=1').get()?.body)),
     )
   }
   close() {

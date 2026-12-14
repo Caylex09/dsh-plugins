@@ -1,0 +1,17 @@
+- insert:
+    - id: dsh-session-relay
+      name: '@caylex09/dsh-session-relay'
+      config:
+        language: zh
+        turnsSoft: 20
+        stepsSoft: 500
+        contextSoft: 0.60
+        contextUrgent: 0.85
+        autoOpenNewSession: true
+        handoffDir: .dsh/relay
+        transcript: false
+        transcriptReasoning: false
+        transcriptToolOutput: false
+        subagents: interrupt
+        subagentTakeover: true
+        transferGoal: true

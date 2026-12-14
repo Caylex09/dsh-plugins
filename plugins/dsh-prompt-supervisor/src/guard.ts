@@ -21,14 +21,11 @@ export function writable(prev: Input, next: Input, value: string) {
     prev.draftRev === next.draftRev &&
     prev.draft === next.draft &&
     !!value.trim() &&
+    value.length <= 8000 &&
     !/^\s*[/!]/.test(value)
   )
 }
-export const autoAllowed = (addition: string, draft = '') =>
-  !/不要|不能|禁止|不许|不必|无需|不得|直接|仅|只|do not|don't|without|never|only|no\b/i.test(
-    draft,
-  ) &&
-  !draft.includes(addition) &&
-  ['如有实质性歧义，请先向我确认。', 'Ask me first if there is material ambiguity.'].includes(
-    addition,
-  )
+// Only the unchanged original may pass the review gate without a second user action.
+export function mayPass(mode: string, r: { decision: string; proposal: string }, draft: string) {
+  return mode === 'auto' && r.decision === 'pass' && r.proposal === draft
+}

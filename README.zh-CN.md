@@ -6,18 +6,26 @@
 
 ## 从 GitHub Releases 安装
 
-[下载 Prompt Supervisor 0.1.0 安装包](https://github.com/Caylex09/dsh-plugins/releases/download/dsh-prompt-supervisor-v0.1.0/dsh-prompt-supervisor-0.1.0.zip) · [全部版本](https://github.com/Caylex09/dsh-plugins/releases)
+支持 DSH **0.3.0-rc.2** 和 **0.2.2-rc.5**。下面两个预览包都包含运行依赖，无需 npm 账号。
 
-1. 下载附件 `dsh-prompt-supervisor-0.1.0.zip`，解压到固定位置。GitHub 自动生成的 Source code 压缩包只用于开发。
-2. 在 DSH Web 0.2.2-rc.5 打开「插件 → 添加插件」，选择解压后含 `package.json` 和 `cordis.patch.yml` 的目录。保留该目录。
-3. 打开工作区和会话，选择模型，在输入框上方展开「监工」查看隐私说明，再点击「审查草稿」。
+| 插件 | 预览版 | 安装包 |
+| --- | --- | --- |
+| [提示词监工](plugins/dsh-prompt-supervisor/README.zh-CN.md) | 0.1.1-preview.2 | [TGZ](https://github.com/Caylex09/dsh-plugins/releases/download/dsh-prompt-supervisor-v0.1.1-preview.2/dsh-prompt-supervisor-0.1.1-preview.2.tgz) · [ZIP](https://github.com/Caylex09/dsh-plugins/releases/download/dsh-prompt-supervisor-v0.1.1-preview.2/dsh-prompt-supervisor-0.1.1-preview.2.zip) |
+| [会话接力](plugins/dsh-session-relay/README.zh-CN.md) | 0.1.1-preview.0 | [TGZ](https://github.com/Caylex09/dsh-plugins/releases/download/dsh-session-relay-v0.1.1-preview.0/dsh-session-relay-0.1.1-preview.0.tgz) · [ZIP](https://github.com/Caylex09/dsh-plugins/releases/download/dsh-session-relay-v0.1.1-preview.0/dsh-session-relay-0.1.1-preview.0.zip) |
 
-安装包已包含运行依赖，无需 npm 账号或本地构建。审查会将草稿、近期对话和匹配的记忆发送给你选择的模型提供商。默认手动审查，发送由你决定。
+1. 升级时先卸载对应旧插件。使用会话接力前请停用 `dsh-handoff-session`。
+2. 在「插件 → 添加插件」粘贴 TGZ 的下载链接或已下载文件的完整路径。也可以解压 ZIP，选择含 `package.json` 的插件目录并保留它。
+3. 重启 DSH。在「设置 → 提示词监工」选择审查模式，或在「设置 → 会话接力」调整交接规则。监工默认手动审查，会将草稿、近期对话和匹配的记忆发送给所选模型提供商。
+
+[全部版本与 SHA-256 校验文件](https://github.com/Caylex09/dsh-plugins/releases)
+
+## 源码目录
 
 <!-- plugins -->
-| 插件 | 功能 | 版本 | DSH | 状态 | 构建后在插件管理添加此目录 |
+| 插件 | 功能 | 源码版本 | DSH | 状态 | 构建后在插件管理添加此目录 |
 | --- | --- | --- | --- | --- | --- |
-| [@caylex09/dsh-prompt-supervisor](plugins/dsh-prompt-supervisor/README.zh-CN.md) | 审查纯文本草稿，结合项目记忆检查执行结果。 | 0.1.0 | 0.2.2-rc.5 | 实验中 | plugins/dsh-prompt-supervisor |
+| [@caylex09/dsh-prompt-supervisor](plugins/dsh-prompt-supervisor/README.zh-CN.md) | 审查纯文本草稿，结合项目记忆检查执行结果。 | 0.1.0 | 0.2.2-rc.5 / 0.3.0-rc.2 | 实验中 | plugins/dsh-prompt-supervisor |
+| [@caylex09/dsh-session-relay](plugins/dsh-session-relay/README.zh-CN.md) | 长会话检查点交接，暂停旧 Goal，防止重复派发并保留剩余轮数。 | 0.1.0 | 0.2.2-rc.5 / 0.3.0-rc.2 | 实验中 | plugins/dsh-session-relay |
 <!-- end -->
 
 ## 从源码安装

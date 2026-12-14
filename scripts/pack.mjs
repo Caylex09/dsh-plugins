@@ -26,7 +26,10 @@ for (const { pkg, path } of plugins()) {
   assert.equal(installed.name, pkg.name)
   assert.equal(installed.version, pkg.version)
   assert.equal(installed.license, 'MIT')
-  assert.equal(installed.engines.dsh, '0.2.2-rc.5')
+  assert.equal(installed.engines.dsh, pkg.engines.dsh)
+  assert.ok(
+    installed.engines.dsh.split(' || ').every((v) => /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(v)),
+  )
   assert.equal(installed.publishConfig.access, 'public')
   assert.ok(!installed.private)
   for (const spec of Object.values({ ...installed.dependencies, ...installed.peerDependencies }))

@@ -18,7 +18,7 @@ jobs:
           package-manager-cache: false
       - run: npm install -g npm@11.21.2 pnpm@10.34.10
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@v2.1.2
+      - uses: changesets/action@v2.2.0
         with:
           version: pnpm version-packages
           title: 'Version independent DSH bundles'
